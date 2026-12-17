@@ -1,0 +1,39 @@
+{
+  "title": "{{ .name }}",
+  "description": "Weekday digest of TrailKart error logs, posted to the on-call webhook",
+  "isPrivate": false,
+  "schemaVersion": 3,
+  "trigger": {
+    "schedule": {
+      "isActive": true,
+      "timezone": "UTC",
+      "trigger": {
+        "type": "cron",
+        "cron": "0 8 * * 1-5"
+      }
+    }
+  },
+  "tasks": {
+    "count_errors": {
+      "name": "count_errors",
+      "description": "Count yesterday's error logs per TrailKart service",
+      "action": "dynatrace.automations:run-javascript",
+      "position": { "x": 0, "y": 1 },
+      "predecessors": [],
+      "input": {
+        "script": "import { queryExecutionClient } from '@dynatrace-sdk/client-query';\n\nexport default async function () {\n  const query = 'fetch logs, from: -24h | filter service.namespace == \"trailkart\" and loglevel == \"ERROR\" | summarize errors = count(), by: { service.name } | sort errors desc';\n  let state = await queryExecutionClient.queryExecute({ body: { query, requestTimeoutMilliseconds: 30000 } });\n  const token = state.requestToken;\n  while (state.state !== 'SUCCEEDED') {\n    if (['FAILED', 'CANCELLED', 'RESULT_GONE'].includes(state.state)) throw new Error('query ' + state.state);\n    state = await queryExecutionClient.queryPoll({ requestToken: token, requestTimeoutMilliseconds: 10000 });\n  }\n  return { rows: state.result.records };\n}\n"
+      }
+    },
+    "post_digest": {
+      "name": "post_digest",
+      "description": "Post the digest to the team webhook (the host must be on the External requests allowlist)",
+      "action": "dynatrace.automations:run-javascript",
+      "position": { "x": 0, "y": 2 },
+      "predecessors": ["count_errors"],
+      "conditions": { "states": { "count_errors": "OK" } },
+      "input": {
+        "script": "import { result } from '@dynatrace-sdk/automation-utils';\n\nexport default async function () {\n  const { rows } = await result('count_errors');\n  const lines = rows.map((r) => `${r['service.name']}: ${r.errors}`);\n  const text = lines.length ? 'TrailKart errors, last 24h\\n' + lines.join('\\n') : 'TrailKart: no errors in the last 24h';\n  const resp = await fetch('{{ .webhookUrl }}', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });\n  return { status: resp.status };\n}\n"
+      }
+    }
+  }
+}

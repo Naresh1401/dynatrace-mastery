@@ -1,0 +1,12 @@
+# A scheduled workflow: every weekday at 08:00 UTC, summarise yesterday's
+# TrailKart errors and post the summary to a team webhook.
+configs:
+  - id: trailkart-daily-error-digest
+    type:
+      automation:
+        resource: workflow
+    config:
+      name: TrailKart daily error digest
+      template: daily-error-digest.json
+      parameters:
+        webhookUrl: https://hooks.example.com/trailkart-oncall
