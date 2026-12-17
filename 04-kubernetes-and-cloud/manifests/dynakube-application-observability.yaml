@@ -1,0 +1,35 @@
+# Option 2: platform monitoring + application observability (no host monitoring).
+# OneAgent code modules are injected into your application pods only.
+# Use this when you don't own the nodes (managed node pools, serverless containers)
+# or only need app-level traces. Licensed by container-hours on DPS.
+#
+# Secret with BOTH tokens:
+#   kubectl -n dynatrace create secret generic dynakube \
+#     --from-literal="apiToken=<OPERATOR_TOKEN>" --from-literal="dataIngestToken=<DATA_INGEST_TOKEN>"
+apiVersion: dynatrace.com/v1beta6
+kind: DynaKube
+metadata:
+  name: dynakube
+  namespace: dynatrace
+spec:
+  apiUrl: https://ENVIRONMENTID.live.dynatrace.com/api
+  metadataEnrichment:
+    enabled: true
+  oneAgent:
+    applicationMonitoring: {}
+    # Optional: only inject into namespaces that opt in, instead of every namespace.
+    # namespaceSelector:
+    #   matchLabels:
+    #     dynatrace.com/inject: "true"
+  activeGate:
+    capabilities:
+      - routing
+      - kubernetes-monitoring
+      - dynatrace-api
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1.5Gi
