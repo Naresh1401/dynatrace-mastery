@@ -1,0 +1,62 @@
+# TrailKart + the Dynatrace distribution of the OpenTelemetry Collector + a load generator.
+#
+#   docker compose up --build                      # telemetry printed by the collector
+#   COLLECTOR_CONFIG=dynatrace docker compose up   # telemetry sent to your tenant (.env needed)
+#
+# Shopper API: http://localhost:8001 (try GET /products)
+name: trailkart
+
+x-app: &app
+  build: .
+  depends_on: [collector]
+  restart: unless-stopped
+
+x-otel-env: &otel-env
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_METRIC_EXPORT_INTERVAL: "10000"
+  TRAILKART_ENV: docker
+
+services:
+  collector:
+    image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.63.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./collector/${COLLECTOR_CONFIG:-local}.yaml:/etc/otelcol/config.yaml:ro
+    environment:
+      DT_ENDPOINT: ${DT_ENDPOINT:-}
+      DT_PLATFORM_TOKEN: ${DT_PLATFORM_TOKEN:-}
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+
+  payments:
+    <<: *app
+    command: ["payments", "--port", "8003"]
+    environment:
+      <<: *otel-env
+    ports: ["8003:8003"]
+
+  checkout:
+    <<: *app
+    command: ["checkout", "--port", "8002"]
+    environment:
+      <<: *otel-env
+      PAYMENTS_URL: http://payments:8003
+    ports: ["8002:8002"]
+
+  storefront:
+    <<: *app
+    command: ["storefront", "--port", "8001"]
+    environment:
+      <<: *otel-env
+      CHECKOUT_URL: http://checkout:8002
+    ports: ["8001:8001"]
+
+  loadgen:
+    <<: *app
+    entrypoint: ["python", "loadgen.py"]
+    depends_on: [storefront]
+    environment:
+      STOREFRONT_URL: http://storefront:8001
+      LOADGEN_RPS: "2"
