@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets: never commit tokens
+.env
+*.env
+!.env.example
+
+# Terraform / Monaco local state
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+.logs/
+
+# Local tool state
+20-troubleshooting-playbooks/.drill-answer.json
+.dynakube-crd/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
