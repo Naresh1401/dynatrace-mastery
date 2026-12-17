@@ -1,0 +1,7 @@
+# Everything needed to run every offline lab, test and checker in this repo.
+-r labs/trailkart/requirements.txt
+opentelemetry-semantic-conventions==0.67b1
+pytest==9.2.0
+respx==0.23.1
+PyYAML==6.0.5
+jsonschema==4.26.0

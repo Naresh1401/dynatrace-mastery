@@ -1,0 +1,40 @@
+# Option 3: platform monitoring + Full-Stack (hosts AND applications).
+# A OneAgent per node (host, process, network, logs) plus code modules in pods.
+# The recommended Full-Stack mode on Kubernetes. classicFullStack is deprecated.
+# Licensed by host memory (GiB-hours) on DPS.
+#
+# Install the operator WITH the CSI driver (mandatory for cloud-native full-stack
+# when you use the CSI-based code-module delivery):
+#   helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
+#     --create-namespace --namespace dynatrace --atomic
+apiVersion: dynatrace.com/v1beta6
+kind: DynaKube
+metadata:
+  name: dynakube
+  namespace: dynatrace
+spec:
+  apiUrl: https://ENVIRONMENTID.live.dynatrace.com/api
+  metadataEnrichment:
+    enabled: true
+  oneAgent:
+    cloudNativeFullStack:
+      # Run the node agent on control-plane nodes too (same tolerations as the operator samples)
+      tolerations:
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/master
+          operator: Exists
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/control-plane
+          operator: Exists
+  activeGate:
+    capabilities:
+      - routing
+      - kubernetes-monitoring
+      - dynatrace-api
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1.5Gi

@@ -1,0 +1,30 @@
+# Option 1: Kubernetes platform monitoring only.
+# Cluster, node, workload and event visibility through the Kubernetes API.
+# No OneAgent in your pods, no traces. Cheapest way to start (licensed by pod-hours on DPS).
+#
+# Before applying:
+#   helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
+#     --set "csidriver.enabled=false" --create-namespace --namespace dynatrace --atomic
+#   kubectl -n dynatrace create secret generic dynakube --from-literal="apiToken=<OPERATOR_TOKEN>"
+# (Helm 4+: use --rollback-on-failure instead of --atomic)
+apiVersion: dynatrace.com/v1beta6
+kind: DynaKube
+metadata:
+  name: dynakube            # must match the secret name, unless you set spec.tokens
+  namespace: dynatrace
+spec:
+  apiUrl: https://ENVIRONMENTID.live.dynatrace.com/api
+  metadataEnrichment:
+    enabled: true
+  activeGate:
+    capabilities:
+      - kubernetes-monitoring
+    # Small enough for a lab cluster (the values in the docs' platform-monitoring guide).
+    # The operator's own samples request 6Gi for production-sized clusters.
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1.5Gi

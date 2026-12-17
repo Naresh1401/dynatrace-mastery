@@ -1,0 +1,10 @@
+# A Grail bucket for TrailKart logs that must be kept longer than the 35-day default.
+# Route logs into it with an OpenPipeline "Bucket assignment" processor (Module 08).
+configs:
+  - id: trailkart_logs_90d
+    type: bucket
+    config:
+      template: bucket.json
+      parameters:
+        displayName: TrailKart logs (90 days)
+        retentionDays: 90

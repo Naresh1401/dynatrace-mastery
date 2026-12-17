@@ -1,0 +1,36 @@
+# OpenTelemetry Collector config: receive from TrailKart, print to the console.
+# No Dynatrace tenant needed. Use this first to SEE your telemetry, then switch
+# to dynatrace.yaml (COLLECTOR_CONFIG=dynatrace) to send it to your environment.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:            # first in every pipeline: protects the collector itself
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  batch: {}                  # last before export: fewer, larger requests
+
+exporters:
+  debug:
+    verbosity: basic         # set to "detailed" to print every attribute
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]

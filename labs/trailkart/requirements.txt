@@ -1,0 +1,8 @@
+# TrailKart services (pinned so the lab behaves the same for everyone; versions verified Dec 2026)
+fastapi==0.168.1
+httpx==0.29.0
+uvicorn==0.58.0
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.1
+opentelemetry-instrumentation-fastapi==0.67b1
+opentelemetry-instrumentation-httpx==0.67b1

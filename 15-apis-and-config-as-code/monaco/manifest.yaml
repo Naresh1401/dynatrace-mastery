@@ -1,0 +1,27 @@
+# Monaco (Dynatrace Configuration as Code CLI) manifest for TrailKart.
+#
+#   export DT_ENV_URL=https://<env-id>.apps.dynatrace.com
+#   export DT_API_TOKEN=...        # classic access token: settings.read, settings.write (+ ReadConfig, WriteConfig, DataExport)
+#   export DT_PLATFORM_TOKEN=...   # platform token: buckets, workflows, documents, segments, SLOs
+#   monaco deploy manifest.yaml --dry-run      # validate locally, does not connect to Dynatrace
+#   monaco deploy manifest.yaml                # apply
+#
+# The values under `name:` are the NAMES of environment variables, never secrets.
+manifestVersion: 1.0
+
+projects:
+  - name: trailkart
+    path: trailkart
+
+environmentGroups:
+  - name: dev
+    environments:
+      - name: trailkart-dev
+        url:
+          type: environment
+          value: DT_ENV_URL
+        auth:
+          token:
+            name: DT_API_TOKEN
+          platformToken:          # Monaco CLI 2.24.0+
+            name: DT_PLATFORM_TOKEN

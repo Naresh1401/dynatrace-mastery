@@ -1,0 +1,13 @@
+# Alerting profile: which problems reach which people, and after how long.
+configs:
+  - id: trailkart-alerting-profile
+    type:
+      settings:
+        schema: builtin:alerting.profile
+        scope: environment
+    config:
+      name: TrailKart (production)
+      template: profile.json
+      parameters:
+        tag: app:trailkart
+      skip: false

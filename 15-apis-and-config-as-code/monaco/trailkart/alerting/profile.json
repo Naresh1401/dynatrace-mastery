@@ -1,0 +1,35 @@
+{
+  "name": "{{ .name }}",
+  "severityRules": [
+    {
+      "severityLevel": "AVAILABILITY",
+      "delayInMinutes": 0,
+      "tagFilterIncludeMode": "INCLUDE_ANY",
+      "tagFilter": ["{{ .tag }}"]
+    },
+    {
+      "severityLevel": "ERRORS",
+      "delayInMinutes": 0,
+      "tagFilterIncludeMode": "INCLUDE_ANY",
+      "tagFilter": ["{{ .tag }}"]
+    },
+    {
+      "severityLevel": "PERFORMANCE",
+      "delayInMinutes": 10,
+      "tagFilterIncludeMode": "INCLUDE_ANY",
+      "tagFilter": ["{{ .tag }}"]
+    },
+    {
+      "severityLevel": "RESOURCE_CONTENTION",
+      "delayInMinutes": 15,
+      "tagFilterIncludeMode": "INCLUDE_ANY",
+      "tagFilter": ["{{ .tag }}"]
+    },
+    {
+      "severityLevel": "CUSTOM_ALERT",
+      "delayInMinutes": 0,
+      "tagFilterIncludeMode": "NONE"
+    }
+  ],
+  "eventFilters": []
+}

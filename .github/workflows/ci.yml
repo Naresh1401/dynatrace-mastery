@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: labs, tests and doc checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: python -m pip install -r requirements.txt
+      - run: make test
+      - name: YAML and JSON files parse
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys, yaml
+          bad = 0
+          for p in pathlib.Path(".").rglob("*"):
+              if ".git" in p.parts or ".venv" in p.parts or not p.is_file():
+                  continue
+              try:
+                  if p.suffix in (".yaml", ".yml"):
+                      list(yaml.safe_load_all(p.read_text()))
+                  elif p.suffix == ".json" and "monaco" not in p.parts:
+                      json.loads(p.read_text())   # Monaco templates are checked by check_monaco.py
+              except Exception as exc:
+                  print(f"{p}: {exc}"); bad += 1
+          sys.exit(1 if bad else 0)
+          PY
+
+  online:
+    name: DynaKube CRD and Collector config validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install PyYAML==6.0.5 jsonschema==4.26.0
+      - run: make validate-k8s
+      - run: make validate-collector
