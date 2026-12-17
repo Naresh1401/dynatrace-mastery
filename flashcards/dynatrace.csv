@@ -1,0 +1,100 @@
+front,back,tags
+What are Dynatrace's four platform jobs?,"Store all data (Grail), understand connections (Smartscape), find what's wrong and why (Dynatrace Intelligence), act (Workflows, AppEngine, APIs).",platform
+What is Grail?,"Dynatrace's data lakehouse: logs, metrics, spans, events, bizevents and more in one store, queried with DQL, organised in buckets.",platform
+What is Smartscape?,The real-time topology model of entities and their relationships. Causal root-cause analysis follows it.,platform
+What was Dynatrace Intelligence called before January 2026?,Davis AI.,platform naming
+What's the new name of the Davis Anomaly Detection app (Dec 2025)?,Anomaly Detection. 'Anomaly detectors' became 'custom alerts'.,naming alerting
+What is Dynatrace Assist?,"The conversational AI interface: ask questions, generate and explain DQL.",ai
+Free trial length?,"15 days, no credit card (the Azure Marketplace trial is 30 days).",orientation
+Where can you practise DQL with demo data for free?,The Dynatrace Playground (plus the Learn DQL app).,orientation dql
+Three OneAgent monitoring modes?,"Full-Stack, Infrastructure, Discovery.",oneagent
+Which DPS capability covers Discovery mode?,Foundation & Discovery.,oneagent dps
+Which ActiveGate type does SaaS need?,Environment ActiveGate (Cluster ActiveGates are for Managed).,activegate
+What must happen after installing OneAgent for deep monitoring of a running process?,Restart the process.,oneagent
+Dynatrace Operator version and DynaKube API versions served (Dec 2026)?,Operator 1.11.1; DynaKube v1beta5 and v1beta6 (storage).,k8s
+Three Kubernetes observability options?,Platform monitoring only; + application observability (injection into pods); + full-stack (cloudNativeFullStack).,k8s
+Which DynaKube mode is deprecated?,classicFullStack.,k8s
+Secret keys the Operator expects?,apiToken and dataIngestToken.,k8s
+Name four ActiveGate capabilities in a DynaKube.,"routing, kubernetes-monitoring, dynatrace-api, metrics-ingest (also debugging).",k8s
+Pods aren't injected after installing the Operator. Most common cause?,They were created before the webhook was running (or the namespace isn't selected). Restart them.,k8s troubleshooting
+Helm 4 replacement for --atomic?,--rollback-on-failure.,k8s
+Default DQL timeframe when none is set?,The last 2 hours.,dql
+Default number of records a DQL query returns?,"1,000.",dql
+Unit of span `duration`?,Nanoseconds.,dql spans
+filterOut vs filter not() with nulls?,filterOut keeps records where the condition is null; filter not() drops them.,dql
+What does dedup keep without sort:?,A random record per key.,dql
+lookup vs join: which can multiply rows?,join. lookup keeps only the top match.,dql
+Join kinds in DQL?,"inner, leftOuter, outer.",dql
+Default number of bins in makeTimeseries?,120.,dql
+Is countDistinct exact?,"No, approximate.",dql
+How do you avoid double-counting problems?,filter not(dt.davis.is_duplicate).,dql problems
+Where is the history of a problem's states?,dt.davis.problems.snapshots (dt.davis.problems is the latest state).,dql problems
+event.category values for problems?,"AVAILABILITY, ERROR, SLOWDOWN, RESOURCE_CONTENTION, CUSTOM_ALERT, MONITORING_UNAVAILABLE, INFO.",dql problems
+Deprecated replacement for dt.entity.* fields?,dt.smartscape.* fields.,dql naming
+Replacement for request.is_failed?,transaction.is_failed (+ transaction.is_endpoint_request).,dql naming
+DPL matcher for an IP address?,IPADDR (IPV4ADDR for v4 only).,dql dpl
+Which DQL command searches text across fields?,search.,dql
+Two percentiles can't be averaged. What do you do instead?,Compute the percentile over the combined raw data with percentile().,dql foundations
+OTLP endpoint base for Dynatrace?,"https://<env-id>.live.dynatrace.com/api/v2/otlp (+ /v1/traces, /v1/metrics, /v1/logs).",otel
+OTLP protocol Dynatrace accepts?,"HTTP with binary protobuf only. No gRPC, no JSON.",otel
+Metric temporality Dynatrace needs over OTLP?,Delta for counters and histograms (cumulative ones aren't ingested).,otel metrics
+OTLP metric limits per request?,"4 MB and 15,000 data points; 50 dimensions per point (100 with advanced OTLP dimensions).",otel metrics
+Collector processor to fix cumulative counters?,cumulativetodelta.,otel collector
+Support window of a Dynatrace OTel Collector minor version?,Three months.,otel collector
+Why might Python OTel emit http.status_code instead of http.response.status_code?,The old HTTP semconv. Set OTEL_SEMCONV_STABILITY_OPT_IN=http.,otel gotcha
+Live Debugger languages and billing?,Java and Node.js; billed via Code Monitoring (container-hours).,otel live-debugger
+Is a 402 on a SERVER span an error?,No. 4xx on server spans leaves status unset: it's a client/business outcome.,otel foundations
+OpenPipeline routing rule when several routes match?,First match wins; no match goes to the Default route.,openpipeline
+OpenPipeline stages in order?,"Processing, Smartscape node, Smartscape edge, Permission, Product allocation, Cost allocation, Bucket assignment, Metric extraction, Davis, Data extraction.",openpipeline
+Where do you mask card numbers?,"OpenPipeline Processing stage, at ingest.",openpipeline security
+Which stage sets dt.security_context?,Permission.,openpipeline iam
+"Retention: default_logs, default_spans, default_metrics?","35 days, 10 days, 15 months.",grail buckets
+Custom bucket retention range and limit?,1 day to 10 years (plus a week); 250 custom buckets per environment.,grail buckets
+Log ingest response 200 means?,Partially accepted (some records invalid). 204 = all accepted.,logs api
+Which log ingest errors should be retried?,"429, 502, 503, 504, with exponential backoff.",logs api
+Metric line for a counter of 5 in region eu?,"trailkart.orders,region=eu count,delta=5",metrics
+Metric ingest: is a 400 response all-or-nothing?,No. Valid lines are accepted; see linesInvalid / invalidLines.,metrics api
+Metric timestamp window?,"From 1 hour in the past to 10 minutes in the future (ms, UTC).",metrics
+Who runs extensions?,"The Extension Execution Controller (EEC), on OneAgent (local) or ActiveGate (remote).",extensions
+RUM data tables?,user.events and user.sessions.,rum
+Two ways to get the RUM JavaScript into pages?,Automatic injection by OneAgent (Full-Stack) or agentless (manual snippet).,rum
+Permission to replay sessions without masking?,session-replay:sessions:replay-without-masking.,rum session-replay
+Synthetic monitor types?,"HTTP, browser, NAM.",synthetic
+Auto-adaptive threshold formula?,Baseline (p99 of 7 days per-minute data) + n x IQR; recomputed daily per entity.,alerting
+When does an auto-adaptive threshold raise an event by default?,3 violating minutes in a sliding 5-minute window.,alerting
+Event type to mark a deployment?,CUSTOM_DEPLOYMENT.,alerting events
+Events API timeout default and max?,"15 minutes default, 360 max.",alerting events
+Event vs problem?,An event is one anomaly on one entity; a problem groups related events via topology with a root cause and impact.,alerting
+Burn rate formula?,(100 - SLI) / (100 - target).,slo
+Fast-burn rule (SRE Workbook)?,14.4x over 1 h and 5 min: page.,slo
+Error budget minutes for 99.9% over 30 days?,43.2 minutes.,slo
+What does Site Reliability Guardian return?,pass / warning / fail for a set of objectives (release validation).,slo srg
+Workflow trigger types?,"On demand, event (problem, Davis event, event), schedule. Live workflows can also be triggered by API.",workflows
+Run JavaScript limits?,"120 s, 256 MB memory, 6 MB result.",workflows
+Why does fetch() to an external host fail in a workflow?,The host isn't in Settings > General > External requests.,workflows
+Simple vs standard workflow?,"Simple: one task, no JavaScript, no workflow hours. Standard: multiple tasks, logic, consumes workflow hours.",workflows
+Jinja for a task result?,"{{ result(""task_name"") }}",workflows
+What does EdgeConnect do?,Securely connects Dynatrace apps and workflows to internal systems.,workflows edgeconnect
+Node version for dt-app?,Node.js 24.,appengine
+Which host serves /api/v2?,{env}.live.dynatrace.com,api
+Which host serves /platform APIs and MCP?,{env}.apps.dynatrace.com,api
+Classic vs platform token header?,Api-Token dt0c01... vs Bearer dt0s16...,api tokens
+OAuth access token lifetime?,300 seconds.,api oauth
+Grail query: which response carries requestToken?,Only query:execute.,api grail
+Two permissions to read logs in Grail?,storage:buckets:read and storage:logs:read.,api iam
+Problems API paging rule?,"With nextPageKey, send only it (and fields).",api
+Monaco gotcha with workflow Jinja?,Go templates eat {{ }}; escape as {{`{{`}}.,config-as-code
+Monaco config types for Latest Dynatrace?,"settings, automation, bucket, document, segment, slo-v2 (plus api, accounts).",config-as-code
+Monaco feature removed in Oct 2026?,OpenPipeline configuration support.,config-as-code
+Terraform provider name?,dynatrace-oss/dynatrace.,config-as-code
+RVA vs RAP?,RVA finds vulnerabilities prioritised with runtime context; RAP detects/blocks attacks at runtime.,security
+Posture checks on by default for Kubernetes?,"CIS (DORA, NIST, DISA STIG optional).",security
+CloudEvents mapping in bizevents?,"source -> event.provider, type -> event.type.",bizevents
+Bizevent ingest size and timestamp limits?,5 MB; up to 24 h past and 10 min future.,bizevents
+Deprecated GenAI attribute for the provider?,gen_ai.system (use gen_ai.provider.name).,ai otel
+GenAI token metric?,gen_ai.client.token.usage (by gen_ai.token.type input/output).,ai otel
+MCP server permissions?,mcp-gateway:servers:invoke and mcp-gateway:servers:read (plus each tool's own).,ai mcp
+OpenLLMetry end of support?,31 January 2027.,ai
+IAM policy statement shape?,ALLOW permissions WHERE conditions; (max 100 statements per policy).,iam
+Segments or IAM for access control?,IAM. Segments only filter views.,iam segments
+What replaced management zones in Latest?,Segments (filtering) + IAM policies (access).,iam segments
